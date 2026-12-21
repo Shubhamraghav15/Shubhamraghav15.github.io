@@ -167,22 +167,33 @@
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-h">
-    <div class="wrap">
-      <h2 id="contact-h" class="section-h">Hiring for backend or full stack?</h2>
-      <p class="section-lede">I'm open to senior backend and full stack roles. Email gets the fastest reply.</p>
-      <ul class="contact-list">
-        <li><span>Email</span><a href="mailto:subhamraghav9@gmail.com">subhamraghav9@gmail.com</a></li>
-        <li><span>Phone</span><a href="tel:+919582044111">+91 95820 44111</a></li>
-        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/shubham-raghav1999">linkedin.com/in/shubham-raghav1999</a></li>
-        <li><span>GitHub</span><a href="https://github.com/Shubhamraghav15">github.com/Shubhamraghav15</a></li>
-      </ul>
-      <a class="btn btn-lit" href="assets/Subham-Raghav-Resume.pdf" download>Download resume (PDF)</a>
+    <div class="wrap contact-grid">
+      <div class="contact-main">
+        <h2 id="contact-h" class="section-h">Hiring for backend or full stack?</h2>
+        <p class="section-lede">I'm open to senior backend and full stack roles, based in Bengaluru. Email gets the fastest reply.</p>
+        <p class="mail-label">Email</p>
+        <a class="mail" href="mailto:subhamraghav9@gmail.com">subhamraghav9<wbr>@gmail.com</a>
+        <div class="mail-actions">
+          <a class="btn btn-lit" href="mailto:subhamraghav9@gmail.com">Email me</a>
+          <button class="btn" type="button" id="copy-mail" data-copy="subhamraghav9@gmail.com">Copy address</button>
+          <span class="copy-note" id="copy-note" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <nav class="signpost" aria-label="Other ways to reach me">
+        <span class="lamp-arm" aria-hidden="true"></span>
+        <a class="blade" href="tel:+919582044111"><small>Phone</small><b>+91 95820 44111</b></a>
+        <a class="blade" href="https://www.linkedin.com/in/shubham-raghav1999"><small>LinkedIn</small><b>shubham-raghav1999</b></a>
+        <a class="blade" href="https://github.com/Shubhamraghav15"><small>GitHub</small><b>Shubhamraghav15</b></a>
+        <a class="blade" href="assets/Subham-Raghav-Resume.pdf" download><small>Resume</small><b>Download PDF</b></a>
+      </nav>
     </div>
+    <div class="kerb" aria-hidden="true"><img class="parked" src="assets/car-3.webp" alt="" width="660" height="300" loading="lazy"></div>
   </section>
 </main>
 
 <footer class="foot"><div class="wrap"><p>B.Tech in Computer Science, AKTU, 2017–2021. City and car rendered in Blender for this site.</p></div></footer>
 
 <script src="drive.js" defer></script>
+<script src="contact.js" defer></script>
 </body>
 </html>
