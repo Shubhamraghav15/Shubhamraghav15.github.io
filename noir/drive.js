@@ -7,6 +7,7 @@
   const signalsEl = stage.querySelector(".signals");
   const car = stage.querySelector(".car");
   const sprite = stage.querySelector(".car-sprite");
+  const road = stage.querySelector(".road");
   const hero = stage.querySelector(".hero");
   const stops = [...stage.querySelectorAll(".stop")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -25,9 +26,12 @@
     </div>`).join("");
   const signals = [...signalsEl.children];
 
-  // Preload the turn frames rendered in Blender.
-  const FRAMES = Array.from({ length: 7 }, (_, i) => `assets/car-${i}.webp`);
-  FRAMES.forEach((src) => { const im = new Image(); im.src = src; });
+  // Car frames rendered in Blender: 4 side-on frames with the wheels a quarter spoke
+  // apart (cycled while driving), then 19 frames of the turn toward the viewer.
+  const DRIVE_FRAMES = Array.from({ length: 4 }, (_, i) => `assets/car-d${i}.webp`);
+  const FRAMES = Array.from({ length: 19 }, (_, i) => `assets/car-t${String(i).padStart(2, "0")}.webp`);
+  const SPIN_PX = 7;   // street px per wheel frame, about one wheel circumference per 28 frames
+  [...DRIVE_FRAMES, ...FRAMES].forEach((src) => { const im = new Image(); im.src = src; });
 
   // Timeline: idle, then drive / hold at each signal, then the final turn.
   // Each hold is where a signal cycles red -> amber -> green and its job card shows.
@@ -76,6 +80,7 @@
     street.style.transform = `translate3d(${-offset}px,0,0)`;
     signalsEl.style.transform = `translate3d(${-offset}px,0,0)`;
     plates.forEach((pl) => { pl.style.backgroundPositionX = `${-offset * parseFloat(pl.dataset.depth)}px`; });
+    road.style.backgroundPositionX = `${-offset}px`;
 
     hero.classList.toggle("is-gone", p > IDLE * 0.8);
 
@@ -88,7 +93,8 @@
     stops.forEach((el, i) => el.classList.toggle("is-on", i === s.active));
 
     const turnIdx = s.turn ? Math.round(s.turn * (FRAMES.length - 1)) : 0;
-    const want = FRAMES[turnIdx];
+    const spin = ((Math.floor(offset / SPIN_PX) % 4) + 4) % 4;
+    const want = turnIdx > 0 ? FRAMES[turnIdx] : DRIVE_FRAMES[spin];
     if (!sprite.src.endsWith(want)) sprite.src = want;
     car.classList.toggle("is-turning", turnIdx > 0);
     car.style.transform = s.moving ? `translateY(${Math.sin(p * 900) * 1.2}px)` : "";

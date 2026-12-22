@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subham Raghav · Senior Full Stack Engineer</title>
+<meta name="claude:search" content="A personal portfolio website for a senior full stack software engineer. Scrolling drives an armoured car along a rain-dark night city street; it stops at traffic signals that turn green for each job in the career history. Below are project write-ups, a skills directory and contact details. Noir city parallax rendered in Blender, sodium-amber signage type.">
+
+<meta name="description" content="Subham Raghav, Senior Full Stack Engineer in Bengaluru. Backend platforms, payments that reconcile, access control, and React and React Native apps. Led a 6-engineer team that shipped 8 production platforms.">
+<meta name="theme-color" content="#0F1626">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#work">Skip to work history</a>
+
+<header class="bar">
+  <a class="bar-mark" href="#top" aria-label="Back to top">SR</a>
+  <nav aria-label="Sections">
+    <a href="#work">Route</a>
+    <a href="#projects">Projects</a>
+    <a href="#stack">Stack</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="bar-cv" href="assets/Subham-Raghav-Resume.pdf" download>Resume (PDF)</a>
+</header>
+
+<main id="top">
+  <!-- The drive: a tall scroll track with a sticky night street inside -->
+  <section class="drive" id="drive" aria-label="Career route">
+    <div class="stage">
+      <div class="sky" aria-hidden="true">
+        <div class="searchlight"></div>
+        <div class="moon"></div>
+      </div>
+      <div class="plate plate-far" aria-hidden="true" data-depth="0.25"></div>
+      <div class="plate plate-mid" aria-hidden="true" data-depth="0.55"></div>
+      <div class="plate plate-near" aria-hidden="true" data-depth="1"></div>
+      <div class="road" aria-hidden="true">
+        <div class="street" data-depth="1">
+        </div>
+      </div>
+
+      <div class="signals" data-depth="1" aria-hidden="true"></div>
+
+      <div class="car" aria-hidden="true">
+        <img class="car-sprite" src="assets/car-d0.webp" alt="">
+        <div class="car-beam"></div>
+      </div>
+
+      <div class="hero">
+        <h1 class="sign">Subham Raghav</h1>
+        <p class="role">Senior Full Stack Engineer in Bengaluru. I build backend platforms where money, access and data have to add up: payments that reconcile, role-based access, and the React and React Native apps on top.</p>
+        <div class="actions">
+          <a class="btn btn-lit" href="mailto:subhamraghav9@gmail.com">Email me</a>
+          <a class="btn" href="assets/Subham-Raghav-Resume.pdf" download>Download resume</a>
+        </div>
+        <p class="hint">Scroll to drive the route</p>
+      </div>
+
+      <div class="stops" id="work">
+        <h2 class="sr-only">Work history</h2>
+        <ol class="stop-list">
+          <li class="stop" data-stop="0">
+            <p class="stop-when">Sep 2021 – Oct 2022 · New Delhi</p>
+            <h3>Simply Logistics</h3>
+            <p class="stop-role">Full Stack Software Developer</p>
+            <p>Live shipment-tracking dashboards over WebSockets, JWT authentication with rate-limited APIs, and query work that made dashboards 20% faster.</p>
+          </li>
+          <li class="stop" data-stop="1">
+            <p class="stop-when">Nov 2022 – Jul 2024 · Gurugram</p>
+            <h3>Unicorn Tech Media</h3>
+            <p class="stop-role">Full Stack Software Developer</p>
+            <p>Node.js, Express and AWS AppSync services; REST and GraphQL APIs for data-heavy modules, with caching and leaner payloads.</p>
+          </li>
+          <li class="stop" data-stop="2">
+            <p class="stop-when">Oct 2024 – Jun 2026 · Noida</p>
+            <h3>Delimp Technologies</h3>
+            <p class="stop-role">Senior Full Stack Engineer &amp; Team Lead</p>
+            <p>Led 6 developers to ship 8 production platforms across AI, CRM and fintech. Cut failures by over 30% and API response times by up to 25%. Stripe, HubSpot and ASIC integrations.</p>
+          </li>
+          <li class="stop" data-stop="3">
+            <p class="stop-when">Jul 2026 – now · Bengaluru</p>
+            <h3>VOX India</h3>
+            <p class="stop-role">Senior Software Developer</p>
+            <p>Built the VPL Installer Rewards app in React Native on AWS and ran its nationwide pilot: ~4,000 installers, ~1,000 teams, ~12,000 submissions reviewed by admins and ~30 support staff.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="projects" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <h2 id="projects-h" class="section-h">What I've built</h2>
+      <p class="section-lede">Most of my work is private client code, so here is how each system works and what it changed.</p>
+
+      <article class="bill">
+        <div class="bill-sign"><h3>BetterNotes AI</h3><p class="bill-tags">React · Supabase · Stripe</p></div>
+        <div class="bill-body">
+          <p>A credit-based AI SaaS: people buy credits through Stripe and spend them on AI operations. Credits are a ledger, not a number: every purchase and every use is an entry, and balances are derived from those entries.</p>
+          <ul class="how">
+            <li>Stripe webhooks are verified by signature and deduplicated by event ID, so a retried webhook never grants credits twice.</li>
+            <li>Database triggers and edge functions enforce usage, so a client can't spend credits it doesn't have.</li>
+          </ul>
+          <dl class="figures"><div><dt>monthly active users</dt><dd>10K+</dd></div><div><dt>AI operations a month</dt><dd>50K+</dd></div><div><dt>payment inconsistencies</dt><dd>down 90%+</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="bill bill-flip">
+        <div class="bill-sign"><h3>Business Registrations Australia</h3><p class="bill-tags">Next.js · AWS Amplify · S3</p></div>
+        <div class="bill-body">
+          <p>A registration platform built on ASIC government APIs. Multi-step onboarding with validation, Stripe and Braintree payments, and retry pipelines that keep status in sync with the government system.</p>
+          <dl class="figures"><div><dt>registrations a month</dt><dd>5,000+</dd></div><div><dt>success rate</dt><dd>~99%</dd></div><div><dt>manual processing</dt><dd>down 80–90%</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="bill">
+        <div class="bill-sign"><h3>Daily Equity Community</h3><p class="bill-tags">React Native · Expo · TypeScript · Supabase · Cashfree</p></div>
+        <div class="bill-body">
+          <p>Built solo for a SEBI-registered research analyst: paid plans, real-time stock and F&amp;O calls, private analyst chat and an owner console, on Android and web from one codebase.</p>
+          <ul class="how">
+            <li>Row-level security on every table, and 9 edge functions for payments, signature-verified Cashfree webhooks, refunds, KYC and push.</li>
+            <li>Google sign-in with OAuth 2.0 and PKCE; ~30 reusable components on a design-token theme; 40 unit tests on pricing and plan lifecycle.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="bill bill-flip">
+        <div class="bill-sign"><h3>Real-time chat</h3><p class="bill-tags">Django Channels · Redis · PostgreSQL · React</p></div>
+        <div class="bill-body">
+          <p>Open source. JWT-authenticated WebSockets, Redis fan-out between server processes, and unread notifications. The receiver always comes from the connection, never the message body, so a tampered client can't write into someone else's conversation.</p>
+          <p><a class="link" href="https://github.com/Shubhamraghav15/chat-app">Read the code on GitHub</a></p>
+        </div>
+      </article>
+
+      <article class="bill">
+        <div class="bill-sign"><h3>Warehouse sync and other work</h3><p class="bill-tags">Python · WooCommerce · Stripe · HubSpot</p></div>
+        <div class="bill-body">
+          <ul class="how">
+            <li>Python cron jobs syncing WooCommerce with a third-party warehouse across 2 apps and 50+ SKUs, ending the warehouse team's manual reconciliation.</li>
+            <li>Reyoonite and Klara: ledger-based group payments and donation reconciliation on Stripe webhooks; HubSpot automation that cut operational overhead by ~70%.</li>
+            <li>A paragliding booking platform restored in 2 days after AI-generated changes broke it: double pilot assignment, a post-payment 404 and booking-to-pilot matching fixed.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="stack" id="stack" aria-labelledby="stack-h">
+    <div class="wrap">
+      <h2 id="stack-h" class="section-h">Stack</h2>
+      <div class="directory">
+        <div class="dir"><h3>Backend</h3><p>Node.js, TypeScript, NestJS, Express, Python, Django, FastAPI, REST, GraphQL, WebSockets, webhooks</p></div>
+        <div class="dir"><h3>Reliability</h3><p>Idempotency, retries with backoff, reconciliation, ledger-based consistency, event-driven workflows</p></div>
+        <div class="dir"><h3>Data</h3><p>PostgreSQL, MongoDB, MySQL, Redis, Supabase with row-level security, triggers and edge functions</p></div>
+        <div class="dir"><h3>Access</h3><p>JWT, RBAC, OAuth 2.0 with PKCE, Auth0, multi-role provisioning, review workflows</p></div>
+        <div class="dir"><h3>Frontend &amp; mobile</h3><p>React, Next.js, React Native, Expo, Redux, Zustand</p></div>
+        <div class="dir"><h3>Cloud &amp; delivery</h3><p>AWS (EC2, S3, Lambda, AppSync, Amplify), Docker, GitHub Actions, EAS; Jest, Mocha, Postman</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap contact-grid">
+      <div class="contact-main">
+        <h2 id="contact-h" class="section-h">Hiring for backend or full stack?</h2>
+        <p class="section-lede">I'm open to senior backend and full stack roles, based in Bengaluru. Email gets the fastest reply.</p>
+        <p class="mail-label">Email</p>
+        <a class="mail" href="mailto:subhamraghav9@gmail.com">subhamraghav9<wbr>@gmail.com</a>
+        <div class="mail-actions">
+          <a class="btn btn-lit" href="mailto:subhamraghav9@gmail.com">Email me</a>
+          <button class="btn" type="button" id="copy-mail" data-copy="subhamraghav9@gmail.com">Copy address</button>
+          <span class="copy-note" id="copy-note" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <nav class="signpost" aria-label="Other ways to reach me">
+        <span class="lamp-arm" aria-hidden="true"></span>
+        <a class="blade" href="tel:+919582044111"><small>Phone</small><b>+91 95820 44111</b></a>
+        <a class="blade" href="https://www.linkedin.com/in/shubham-raghav1999"><small>LinkedIn</small><b>shubham-raghav1999</b></a>
+        <a class="blade" href="https://github.com/Shubhamraghav15"><small>GitHub</small><b>Shubhamraghav15</b></a>
+        <a class="blade" href="assets/Subham-Raghav-Resume.pdf" download><small>Resume</small><b>Download PDF</b></a>
+      </nav>
+    </div>
+    <div class="kerb" aria-hidden="true"><img class="parked" src="assets/car-t09.webp" alt="" loading="lazy"></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><p>B.Tech in Computer Science, AKTU, 2017–2021. City and car rendered in Blender for this site.</p></div></footer>
+
+<script src="drive.js?v=3" defer></script>
+<script src="contact.js?v=3" defer></script>
+<script src="rain.js?v=3" defer></script>
+</body>
+</html>
