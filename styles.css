@@ -85,9 +85,9 @@ ul, ol { padding: 0; list-style: none; }
 .grid-lines::after { top: 68%; }
 
 .portrait {
-  position: absolute; z-index: 1; margin: 0; bottom: 0; left: 50%; translate: -46% 0;
-  height: min(86%, 62rem); aspect-ratio: 1074 / 1080; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  position: absolute; z-index: 1; margin: 0; bottom: 0; left: 50%; translate: -48% 0;
+  height: min(76%, 46rem); aspect-ratio: 891 / 719; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 99%); mask-image: linear-gradient(to bottom, #000 70%, transparent 99%);
 }
 .portrait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block;
   filter: drop-shadow(0 30px 50px rgba(70, 18, 0, .4)); }
@@ -136,7 +136,7 @@ ul, ol { padding: 0; list-style: none; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; padding-top: 5.5rem; }
   .hero-claim { margin-top: clamp(2.5rem, 8vh, 5rem); max-width: 15ch; }
-  .portrait { height: min(58%, 30rem); top: 30%; bottom: auto; translate: -54% 0; }
+  .portrait { height: min(44%, 24rem); top: 34%; bottom: auto; translate: -50% 0; }
   .code-card { display: none; }
   .hero-base { grid-row: 3; }
   .talk { position: relative; right: auto; bottom: auto; grid-row: 4; justify-self: start; }
