@@ -192,139 +192,171 @@
     .to(".code-card", { yPercent: -60, rotate: 3, ease: "none" }, 0)
     .to(".grid-lines", { opacity: 0, ease: "none" }, 0);
 
+  // Each section is set up on its own: if one throws (a ScrollTrigger created mid-refresh can), the rest still run,
+  // and anything a failed section had already hidden is shown again.
+  const safe = (name, fn, undo) => {
+    try { fn(); } catch (err) { console.warn(`motion: section ${name} skipped`, err); if (undo) undo(); }
+  };
+
   /* 3. Section headlines: words rise out of their masks once */
-  document.querySelectorAll(".big").forEach((h) => {
-    const words = splitWords(h);
-    g.from(words, {
-      yPercent: 105, duration: 0.9, ease: EASE, stagger: 0.05,
-      scrollTrigger: { trigger: h, start: "top 85%", once: true },
+  safe("3", () => {
+    document.querySelectorAll(".big").forEach((h) => {
+      const words = splitWords(h);
+      g.from(words, {
+        yPercent: 105, duration: 0.9, ease: EASE, stagger: 0.05,
+        scrollTrigger: { trigger: h, start: "top 85%", once: true },
+      });
     });
   });
 
   /* 4. The hillside photo opens up as it scrolls into view */
-  const scene = document.querySelector(".scene");
-  if (scene) {
-    g.fromTo(scene, { clipPath: "inset(6% 7% 6% 7% round 28px)" }, {
-      clipPath: "inset(0% 0% 0% 0% round 20px)", ease: "none",
-      scrollTrigger: { trigger: scene, start: "top 95%", end: "center 55%", scrub: 0.6 },
-    });
-    g.fromTo(scene.querySelector("img"), { scale: 1.18, yPercent: -4 }, {
-      scale: 1, yPercent: 4, ease: "none",
-      scrollTrigger: { trigger: scene, start: "top bottom", end: "bottom top", scrub: 0.6 },
-    });
-  }
+  safe("4", () => {
+    const scene = document.querySelector(".scene");
+    if (scene) {
+      g.fromTo(scene, { clipPath: "inset(6% 7% 6% 7% round 28px)" }, {
+        clipPath: "inset(0% 0% 0% 0% round 20px)", ease: "none",
+        scrollTrigger: { trigger: scene, start: "top 95%", end: "center 55%", scrub: 0.6 },
+      });
+      g.fromTo(scene.querySelector("img"), { scale: 1.18, yPercent: -4 }, {
+        scale: 1, yPercent: 4, ease: "none",
+        scrollTrigger: { trigger: scene, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      });
+    }
+  });
 
   /* 5. Numbers count to their value when they arrive */
-  document.querySelectorAll(".stats dd, .panel dd, .b-big").forEach((dd) => {
-    const target = dd.querySelector("i") ? dd.firstChild : dd; // keep the orange "+"
-    const node = target.nodeType === 3 ? target : null;
-    const text = node ? node.textContent : dd.textContent;
-    const p = parseNum(text.trim());
-    if (!p) return;
-    const obj = { v: 0 };
-    const write = () => { const s = fmt(obj.v, p); if (node) node.textContent = s; else dd.textContent = s; };
-    dd.setAttribute("aria-label", dd.textContent.trim());
-    g.to(obj, {
-      v: p.value, duration: 1.4, ease: "power3.out", onUpdate: write,
-      scrollTrigger: { trigger: dd, start: "top 90%", once: true, onEnter: write },
-      immediateRender: false,
+  safe("5", () => {
+    document.querySelectorAll(".stats dd, .panel dd, .b-big").forEach((dd) => {
+      const target = dd.querySelector("i") ? dd.firstChild : dd; // keep the orange "+"
+      const node = target.nodeType === 3 ? target : null;
+      const text = node ? node.textContent : dd.textContent;
+      const p = parseNum(text.trim());
+      if (!p) return;
+      const obj = { v: 0 };
+      const write = () => { const s = fmt(obj.v, p); if (node) node.textContent = s; else dd.textContent = s; };
+      dd.setAttribute("aria-label", dd.textContent.trim());
+      g.to(obj, {
+        v: p.value, duration: 1.4, ease: "power3.out", onUpdate: write,
+        scrollTrigger: { trigger: dd, start: "top 90%", once: true, onEnter: write },
+        immediateRender: false,
+      });
+      obj.v = 0; write();
     });
-    obj.v = 0; write();
   });
 
   /* 6. Projects: a ledger rule draws under each row, then its content settles */
-  document.querySelectorAll(".proj").forEach((row) => {
-    const rule = document.createElement("span");
-    rule.className = "proj-rule";
-    rule.setAttribute("aria-hidden", "true");
-    row.appendChild(rule);
-    const tl = g.timeline({ scrollTrigger: { trigger: row, start: "top 80%", once: true } });
-    tl.to(rule, { scaleX: 1, duration: 1, ease: "power3.inOut" }, 0)
-      .from(row.querySelectorAll(".num, .proj-main > *, .panel"), { y: 24, opacity: 0, duration: 0.7, ease: EASE, stagger: 0.06 }, 0.1)
-      .to(rule, { opacity: 0, duration: 0.6 }, 1.1);
+  safe("6", () => {
+    document.querySelectorAll(".proj").forEach((row) => {
+      const rule = document.createElement("span");
+      rule.className = "proj-rule";
+      rule.setAttribute("aria-hidden", "true");
+      row.appendChild(rule);
+      const tl = g.timeline({ scrollTrigger: { trigger: row, start: "top 80%", once: true } });
+      tl.to(rule, { scaleX: 1, duration: 1, ease: "power3.inOut" }, 0)
+        .from(row.querySelectorAll(".num, .proj-main > *, .panel"), { y: 24, opacity: 0, duration: 0.7, ease: EASE, stagger: 0.06 }, 0.1)
+        .to(rule, { opacity: 0, duration: 0.6 }, 1.1);
+    });
   });
 
   /* 7. Experience: the line fills as you read down the years */
-  const fill = document.querySelector(".roles-fill");
-  if (fill) {
-    g.fromTo(fill, { scaleY: 0 }, {
-      scaleY: 1, ease: "none",
-      scrollTrigger: { trigger: ".roles-wrap", start: "top 70%", end: "bottom 60%", scrub: 0.4 },
-    });
-    document.querySelectorAll(".roles li").forEach((li) => {
-      ST.create({ trigger: li, start: "top 70%", end: "bottom 60%", toggleClass: { targets: li, className: "lit" } });
-    });
-  }
+  safe("7", () => {
+    const fill = document.querySelector(".roles-fill");
+    if (fill) {
+      g.fromTo(fill, { scaleY: 0 }, {
+        scaleY: 1, ease: "none",
+        scrollTrigger: { trigger: ".roles-wrap", start: "top 70%", end: "bottom 60%", scrub: 0.4 },
+      });
+      document.querySelectorAll(".roles li").forEach((li) => {
+        ST.create({ trigger: li, start: "top 70%", end: "bottom 60%", toggleClass: { targets: li, className: "lit" } });
+      });
+    }
+  });
 
   /* 8. "How I work" cards: a list that appears as a list */
-  ST.batch(".b", {
-    start: "top 85%", once: true,
-    onEnter: (els) => g.from(els, { y: 40, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08 }),
+  safe("8", () => {
+    ST.batch(".b", {
+      start: "top 85%", once: true,
+      onEnter: (els) => g.from(els, { y: 40, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08 }),
+    });
   });
 
   /* 9. Stack tags tick in row by row */
-  document.querySelectorAll(".srow").forEach((row) => {
-    g.from(row.querySelectorAll(".tags li"), {
-      opacity: 0, y: 8, duration: 0.4, ease: "power2.out", stagger: 0.03,
-      scrollTrigger: { trigger: row, start: "top 88%", once: true },
+  safe("9", () => {
+    document.querySelectorAll(".srow").forEach((row) => {
+      g.from(row.querySelectorAll(".tags li"), {
+        opacity: 0, y: 8, duration: 0.4, ease: "power2.out", stagger: 0.03,
+        scrollTrigger: { trigger: row, start: "top 88%", once: true },
+      });
     });
   });
 
   /* 10. Footer wordmark rises with the scroll */
-  const word = document.querySelector(".foot-word");
-  if (word) {
-    const wc = splitChars(word);
-    g.from(wc, {
-      yPercent: 80, ease: "none", stagger: 0.06,
-      scrollTrigger: { trigger: ".foot", start: "top 85%", end: "bottom bottom", scrub: 0.5 },
-    });
-  }
+  safe("10", () => {
+    const word = document.querySelector(".foot-word");
+    if (word) {
+      const wc = splitChars(word);
+      g.from(wc, {
+        yPercent: 80, ease: "none", stagger: 0.06,
+        scrollTrigger: { trigger: ".foot", start: "top 85%", end: "bottom bottom", scrub: 0.5 },
+      });
+    }
+  });
 
   /* 11. Hero follows the pointer a little: you, the card and the ghost word sit at different depths */
-  if (fine) {
-    const img = portrait.querySelector("img");
-    const px = g.quickTo(img, "x", { duration: 0.9, ease: "power3" }), py = g.quickTo(img, "y", { duration: 0.9, ease: "power3" });
-    const cx = g.quickTo(".code-card", "x", { duration: 1.1, ease: "power3" }), cy = g.quickTo(".code-card", "y", { duration: 1.1, ease: "power3" });
-    const gx = g.quickTo(".ghost", "x", { duration: 1.4, ease: "power3" });
-    hero.addEventListener("pointermove", (e) => {
-      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      px(nx * 18); py(ny * 10); cx(nx * -26); cy(ny * -18); gx(nx * -40);
-    });
-    hero.addEventListener("pointerleave", () => { px(0); py(0); cx(0); cy(0); gx(0); });
-  }
+  safe("11", () => {
+    if (fine) {
+      const img = portrait.querySelector("img");
+      const px = g.quickTo(img, "x", { duration: 0.9, ease: "power3" }), py = g.quickTo(img, "y", { duration: 0.9, ease: "power3" });
+      const cx = g.quickTo(".code-card", "x", { duration: 1.1, ease: "power3" }), cy = g.quickTo(".code-card", "y", { duration: 1.1, ease: "power3" });
+      const gx = g.quickTo(".ghost", "x", { duration: 1.4, ease: "power3" });
+      hero.addEventListener("pointermove", (e) => {
+        const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+        px(nx * 18); py(ny * 10); cx(nx * -26); cy(ny * -18); gx(nx * -40);
+      });
+      hero.addEventListener("pointerleave", () => { px(0); py(0); cx(0); cy(0); gx(0); });
+    }
+  });
 
   /* 12. Company names run as a ticker; scrolling speeds it up and sets its direction */
-  const mq = document.querySelector(".marquee");
-  if (mq) {
-    const list = mq.querySelector(".marks");
-    const copy = list.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    mq.appendChild(copy);
-    mq.classList.add("run");
-    const run = g.to([list, copy], { xPercent: -100, ease: "none", duration: 26, repeat: -1 });
-    run.totalTime(run.duration() * 200); // room to run backwards
-    let dir = 1;
-    ST.create({
-      start: 0, end: "max",
-      onUpdate: (self) => {
-        dir = self.direction;
-        const boost = Math.min(Math.abs(self.getVelocity()) / 350, 5);
-        g.to(run, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true });
-        g.to(run, { timeScale: dir, duration: 1, delay: 0.25 });
-      },
-    });
-  }
+  safe("12", () => {
+    const mq = document.querySelector(".marquee");
+    if (mq) {
+      const list = mq.querySelector(".marks");
+      const copy = list.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      mq.appendChild(copy);
+      mq.classList.add("run");
+      const run = g.to([list, copy], { xPercent: -100, ease: "none", duration: 26, repeat: -1 });
+      run.totalTime(run.duration() * 200); // room to run backwards
+      let dir = 1;
+      ST.create({
+        start: 0, end: "max",
+        onUpdate: (self) => {
+          dir = self.direction;
+          const boost = Math.min(Math.abs(self.getVelocity()) / 350, 5);
+          g.to(run, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true });
+          g.to(run, { timeScale: dir, duration: 1, delay: 0.25 });
+        },
+      });
+    }
+  });
 
   /* 13. Reading progress under the top bar */
-  g.to(".bar-progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+  safe("13", () => {
+    g.to(".bar-progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+  });
 
   /* 14. Supporting copy settles in as it arrives, in reading order */
-  const settle = ".pill, .sec-note, .intro-body > p, .trusted-h, .contact-lede, .mail, .mail-actions, .cards li, .foot-cols > *, .srow h3";
-  g.set(settle, { y: 26, opacity: 0 });
-  ST.batch(settle, {
-    start: "top 90%", once: true,
-    onEnter: (els) => g.to(els, { y: 0, opacity: 1, duration: 0.9, ease: EASE, stagger: 0.07 }),
-  });
+  let hidden = null;
+  safe("14", () => {
+    const settle = ".pill, .sec-note, .intro-body > p, .trusted-h, .contact-lede, .mail, .mail-actions, .cards li, .foot-cols > *, .srow h3";
+    g.set(settle, { y: 26, opacity: 0 });
+    hidden = settle;
+    ST.batch(settle, {
+      start: "top 90%", once: true,
+      onEnter: (els) => g.to(els, { y: 0, opacity: 1, duration: 0.9, ease: EASE, stagger: 0.07 }),
+    });
+  }, () => hidden && g.set(hidden, { clearProps: "transform,opacity" }));
 
   // Fonts change line lengths: re-measure once they're in.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
