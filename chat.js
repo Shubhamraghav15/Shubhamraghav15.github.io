@@ -257,12 +257,13 @@
       next: ["education", "impact", "exp"] },
 
     { id: "bot", q: "Who am I talking to?", keys: ["are you a bot", "are you ai", "are you human", "are you real", "who are you", "what are you", "chatgpt", "who made you", "who built you", "how do you work", "is this ai", "are you subham", "talking to", "bot", "robot", "assistant"],
-      a: `<p>I'm a small assistant built into Subham's site. I'm not an AI model: I match your question to answers written from his resume, so everything I say comes from there.</p>
+      a: `<p>I'm a small language model trained only on Subham's resume. I work out what you're asking, then reply with answers written from his resume. I don't generate free text, so I can't make anything up.</p><p>I run entirely in your browser: nothing you type is sent anywhere.</p>
 <p>For anything I can't answer, email him at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
       next: ["intro", "stack", "contact"] },
 
     { id: "site", q: "How was this site built?", keys: ["this site", "this website", "this portfolio", "website built", "site built", "built this", "made this", "how is this site", "how was this", "gsap", "animations"],
-      a: `<p>It's a static site with no build step: hand-written HTML, CSS and JavaScript, with GSAP and ScrollTrigger for the animations, this assistant in plain JavaScript, hosted on GitHub Pages.</p>
+      a: `<p>It's a static site with no build step: hand-written HTML, CSS and JavaScript, with GSAP and ScrollTrigger for the animations, hosted on GitHub Pages.</p>
+<p>This assistant is an intent classifier he trained on his own resume (word and character n-gram features, softmax regression), running in your browser with no server.</p>
 <p>There's also a night-drive version, with a city rendered in Blender, at <a href="noir/">/noir/</a>.</p>`,
       next: ["frontend", "projects", "intro"] },
 
@@ -423,6 +424,42 @@
     const seen = new Set();
     return kept.filter((h) => (seen.has(h.e[0]) ? false : seen.add(h.e[0])));
   }
+
+  /* ---------------- NLP: intent model ----------------
+     A softmax classifier trained on nlp/intents.js (run: node nlp/train.js).
+     Features: words, word pairs and character trigrams, so typos and unseen phrasings still land.
+     The model only decides what a question is asking; every answer still comes from the resume text above. */
+  let MODEL = null;
+  function feats(raw) {
+    const toks = norm(raw).slice(0, 400).trim().split(" ").filter(Boolean);
+    const f = new Map(), add = (k) => f.set(k, (f.get(k) || 0) + 1);
+    toks.forEach((t, i) => {
+      add("w:" + t);
+      if (i) add("b:" + toks[i - 1] + "_" + t);
+      const p = "<" + t + ">";
+      for (let j = 0; j + 3 <= p.length; j++) add("c:" + p.slice(j, j + 3));
+    });
+    return f;
+  }
+  function predict(raw) {
+    if (!MODEL) return null;
+    const f = feats(raw), z = MODEL.bias.slice();
+    let norm2 = 0, seen = 0, words = 0, wordsKnown = 0;
+    f.forEach((v, k) => { norm2 += v * v; if (k.startsWith("w:")) { words++; if (MODEL.w[k]) wordsKnown++; } });
+    const scale = 1 / Math.sqrt(norm2 || 1);
+    f.forEach((v, k) => {
+      const row = MODEL.w[k]; if (!row) return;
+      seen++;
+      for (let i = 0; i < row.length; i += 2) z[row[i]] += (row[i + 1] / MODEL.q) * v * scale;
+    });
+    const m = Math.max(...z), e = z.map((x) => Math.exp(x - m)), sum = e.reduce((a, b) => a + b, 0);
+    const probs = e.map((x) => x / sum);
+    const order = probs.map((p, i) => [MODEL.labels[i], p]).sort((a, b) => b[1] - a[1]);
+    // nothing in the question looks like anything it was trained on: don't trust it
+    // words it has never seen ("<script>", "ignore previous instructions") make the guess untrustworthy
+    return { top: order[0][0], p: seen ? order[0][1] : 0, order, wordCov: wordsKnown / Math.max(1, words) };
+  }
+  const setModel = (m) => { MODEL = m; };
   const FALLBACK = () => ({ kind: "fallback", ids: [], html: `<p>I only know what's on Subham's resume, and I couldn't match that question. Try one of these, or email him at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`, next: ["intro", "exp", "stack", "projects"] });
   const topicRes = (t, extra = "") => ({ kind: "topic", ids: [t.id], html: t.a + extra, next: t.next, last: t.id });
 
@@ -433,7 +470,8 @@
 
     // follow-ups: "tell me more", "what else", "yes"
     const more = /^ (tell me more|more|more please|more details|details|elaborate|go on|continue|what else|anything else|and|then|next|keep going|expand) $/.test(text) || / (tell me more|more about (that|this|it)|elaborate|go deeper) /.test(text);
-    if (more && toks.length <= 6) {
+    const early = toks.length <= 4 ? predict(raw) : null;
+    if ((more || (early && early.top === "more" && early.p >= 0.6 && early.wordCov >= 0.5 && !techHits(text, toks).length)) && toks.length <= 6) {
       const last = byId[ctx.last], nxt = last && last.next.find((id) => id !== last.id && byId[id]);
       return nxt ? { ...topicRes(byId[nxt]), kind: "more" } : { ...topicRes(byId.intro), kind: "more" };
     }
@@ -442,7 +480,19 @@
       return { kind: "ack", ids: [], html: "<p>Sure. Pick one of these, or ask anything about his work.</p>", next: last ? last.next : ["intro", "exp", "stack", "projects"], last: ctx.last };
     }
 
-    const ranked = rankTopics(text, toks);
+    const kw = rankTopics(text, toks);
+    const pred = predict(raw);
+    const trust = pred && pred.wordCov >= 0.5;
+    const intent = trust && pred.p >= 0.45 ? pred.top : null;
+    const kwBest = kw[0] ? kw[0].s : 0;
+    if (intent === "none" && pred.p >= 0.6 && kwBest < 2) return FALLBACK();
+    // blend: an exact keyword match leads and the model only nudges it; with no clear keyword the model decides
+    const ranked = (() => {
+      if (!trust) return kw;
+      const weight = kwBest >= 2 ? 1 : 4, sc = new Map(kw.map((x) => [x.t.id, x.s]));
+      for (const [id, p] of pred.order) if (byId[id] && p >= 0.2) sc.set(id, (sc.get(id) || 0) + weight * p);
+      return [...sc].map(([id, s]) => ({ t: byId[id], s })).sort((a, b) => b.s - a.s);
+    })();
 
     // "What did he do in 2023?": map years to the jobs he held then
     const years = [...text.matchAll(/ (20(?:1[7-9]|2[0-9])) /g)].map((m) => +m[1]);
@@ -455,7 +505,8 @@
     }
 
     // "Did he work at Google?": say so plainly, then show where he has worked
-    const atCo = text.match(/ (?:work|worked|working|employed|job|intern|interned) (?:at|for) ([a-z0-9&]+) /);
+    let atCo = text.match(/ (?:work|worked|working|employed|job|intern|interned) (?:at|for) ([a-z0-9&]+) /);
+    if (!atCo && intent === "company_query") atCo = text.match(/ (?:at|for|from) ([a-z0-9&]+) $/);
     const KNOWN_CO = new Set("vox delimp unicorn simply a an the any which what big large small product products company companies startup startups mnc mncs international clients client government agencies agency free long fintech us them him how".split(" "));
     if (atCo && !KNOWN_CO.has(atCo[1])) {
       return { kind: "topic", ids: ["exp"], html: `<p>${cap(atCo[1])} isn't on his resume. Here's where he has worked:</p>` + byId.exp.a, next: byId.exp.next, last: "exp" };
@@ -464,10 +515,10 @@
     const best = ranked[0], bestScore = best ? best.s : 0;
     const hits = techHits(text, toks);
     const known = hits.filter((h) => h.known), unknown = hits.filter((h) => !h.known);
-    const techish = / (use|used|uses|using|know|knows|knowing|worked|work with|experience with|experience in|exp in|familiar|proficient|skilled|tried|does he|has he|can he|is he good|any experience|what about|how about|hands on|comfortable) /.test(text);
+    const techish = intent === "tech_query" || / (use|used|uses|using|know|knows|knowing|worked|work with|experience with|experience in|exp in|familiar|proficient|skilled|tried|does he|has he|can he|is he good|any experience|what about|how about|hands on|comfortable) /.test(text);
     const unkNote = unknown.length ? `<p>${list(unknown.map((h) => `<b>${h.e[0]}</b>`))} ${unknown.length > 1 ? "aren't" : "isn't"} listed on his resume, though.</p>` : "";
 
-    if (hits.length && (techish || bestScore < 2 || hits.length > 1 || !known.length)) {
+    if (hits.length && (techish || kwBest < 2 || hits.length > 1 || !known.length)) {
       if (!known.length) {
         return { kind: "unknown", ids: unknown.map((h) => h.e[0]),
           html: `<p>${list(unknown.map((h) => `<b>${h.e[0]}</b>`))} ${unknown.length > 1 ? "aren't" : "isn't"} listed on Subham's resume. His core is Python, Node.js/TypeScript and PHP on the backend, React and React Native on top, on AWS and Supabase.</p><p>If it matters for your role, ask him directly: <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
@@ -484,9 +535,10 @@
 
     if (!best || bestScore < 0.55) return FALLBACK();
     // two clear questions in one ("his stack and where he works"): answer both
-    const second = ranked[1];
-    if (second && !SOFT.has(best.t.id) && !SOFT.has(second.t.id) && bestScore >= 2 && second.s >= 2 && second.s >= bestScore * 0.6) {
-      return { kind: "multi", ids: [best.t.id, second.t.id], html: best.t.a + '<hr class="ask-sep">' + second.t.a, next: best.t.next, last: second.t.id };
+    // (judged on exact keywords only, so the model's second guess never adds an unasked answer)
+    const [k1, k2] = kw;
+    if (k2 && !SOFT.has(k1.t.id) && !SOFT.has(k2.t.id) && k1.s >= 2 && k2.s >= 2 && k2.s >= k1.s * 0.6) {
+      return { kind: "multi", ids: [k1.t.id, k2.t.id], html: k1.t.a + '<hr class="ask-sep">' + k2.t.a, next: k1.t.next, last: k2.t.id };
     }
     return topicRes(best.t, unkNote);
   }
@@ -495,7 +547,7 @@
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // tests run this file in Node: hand them the matcher and stop before the page code
-  if (typeof window === "undefined") { module.exports = { answer, T, TECH, UNKNOWN }; return; }
+  if (typeof window === "undefined") { module.exports = { answer, T, TECH, UNKNOWN, feats, predict, setModel }; return; }
 
   /* ---------------- UI ---------------- */
   const root = document.getElementById("ask");
@@ -563,7 +615,15 @@
     bubble("<p>Hi, I'm Subham's resume assistant. Ask about his experience, projects or the tech he's used. Every answer comes from his resume.</p>", "bot");
     chips(["intro", "exp", "stack", "payments", "contact"]);
   }
+  // the trained intent model (~180 KB, gzipped on the wire) loads on first hover or open;
+  // until it arrives, or if it fails, the keyword matcher answers on its own
+  let modelReq = null;
+  const loadModel = () => modelReq || (modelReq = fetch("assets/intent-model.json").then((r) => (r.ok ? r.json() : null)).then((m) => m && setModel(m)).catch(() => {}));
+  launch.addEventListener("pointerenter", loadModel, { once: true });
+  launch.addEventListener("focus", loadModel, { once: true });
+
   function open() {
+    loadModel();
     root.classList.add("open");
     launch.setAttribute("aria-expanded", "true");
     panel.hidden = false;
