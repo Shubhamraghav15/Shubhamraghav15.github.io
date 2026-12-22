@@ -17,7 +17,7 @@ def text_block(d, x, y, color_main, color_sub, color_note):
     d.text((x, y + 352), "Backend, payments and React Native. Bengaluru.", font=regular, fill=color_note)
 
 # ---------- orange site
-card = Image.new("RGB", (W, H), "#E4531E")
+card = Image.new("RGB", (W, H), "#CF4716")
 d = ImageDraw.Draw(card)
 glow = Image.new("L", (W, H), 0)
 ImageDraw.Draw(glow).ellipse((700, 40, 1260, 640), fill=110)

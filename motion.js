@@ -86,25 +86,8 @@
     links.forEach((l) => { const s = document.querySelector(l.hash); if (s) io.observe(s); });
   }
 
-  /* ---------- magnetic primary buttons (fine pointers only) ---------- */
-  function magnet(el, strength = 0.3) {
-    if (!fine || reduce) return;
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) * strength;
-      const y = (e.clientY - r.top - r.height / 2) * strength;
-      el.style.transition = "transform .2s var(--ease-out)";
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    });
-    el.addEventListener("pointerleave", () => {
-      el.style.transition = "transform .45s var(--ease-out)";
-      el.style.transform = "";
-    });
-  }
-  document.querySelectorAll(".btn-orange, .talk, .bar-cta").forEach((b) => magnet(b, b.classList.contains("talk") ? 0.15 : 0.3));
-
   /* ---------- text roll on links: the label slides up and a copy replaces it ---------- */
-  document.querySelectorAll(".bar-nav a, .foot ul a, .btn-orange, .bar-cta").forEach((a) => {
+  document.querySelectorAll(".bar-nav a, .foot ul a").forEach((a) => {
     const t = a.textContent.trim();
     if (!t || a.querySelector(".roll")) return;
     a.setAttribute("aria-label", t);
@@ -226,7 +209,7 @@
 
   /* 5. Numbers count to their value when they arrive */
   safe("5", () => {
-    document.querySelectorAll(".stats dd, .panel dd, .b-big").forEach((dd) => {
+    document.querySelectorAll(".stats dd, .panel dd").forEach((dd) => {
       const target = dd.querySelector("i") ? dd.firstChild : dd; // keep the orange "+"
       const node = target.nodeType === 3 ? target : null;
       const text = node ? node.textContent : dd.textContent;
@@ -244,7 +227,7 @@
     });
   });
 
-  /* 6. Projects: a ledger rule draws under each row, then its content settles */
+  /* 6. Projects: a ledger rule draws under each row as it arrives */
   safe("6", () => {
     document.querySelectorAll(".proj").forEach((row) => {
       const rule = document.createElement("span");
@@ -253,7 +236,6 @@
       row.appendChild(rule);
       const tl = g.timeline({ scrollTrigger: { trigger: row, start: "top 80%", once: true } });
       tl.to(rule, { scaleX: 1, duration: 1, ease: "power3.inOut" }, 0)
-        .from(row.querySelectorAll(".num, .proj-main > *, .panel"), { y: 24, opacity: 0, duration: 0.7, ease: EASE, stagger: 0.06 }, 0.1)
         .to(rule, { opacity: 0, duration: 0.6 }, 1.1);
     });
   });
@@ -270,24 +252,6 @@
         ST.create({ trigger: li, start: "top 70%", end: "bottom 60%", toggleClass: { targets: li, className: "lit" } });
       });
     }
-  });
-
-  /* 8. "How I work" cards: a list that appears as a list */
-  safe("8", () => {
-    ST.batch(".b", {
-      start: "top 85%", once: true,
-      onEnter: (els) => g.from(els, { y: 40, opacity: 0, duration: 0.8, ease: EASE, stagger: 0.08 }),
-    });
-  });
-
-  /* 9. Stack tags tick in row by row */
-  safe("9", () => {
-    document.querySelectorAll(".srow").forEach((row) => {
-      g.from(row.querySelectorAll(".tags li"), {
-        opacity: 0, y: 8, duration: 0.4, ease: "power2.out", stagger: 0.03,
-        scrollTrigger: { trigger: row, start: "top 88%", once: true },
-      });
-    });
   });
 
   /* 10. Footer wordmark rises with the scroll */
@@ -345,18 +309,6 @@
   safe("13", () => {
     g.to(".bar-progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
   });
-
-  /* 14. Supporting copy settles in as it arrives, in reading order */
-  let hidden = null;
-  safe("14", () => {
-    const settle = ".pill, .sec-note, .intro-body > p, .trusted-h, .contact-lede, .mail, .mail-actions, .cards li, .foot-cols > *, .srow h3";
-    g.set(settle, { y: 26, opacity: 0 });
-    hidden = settle;
-    ST.batch(settle, {
-      start: "top 90%", once: true,
-      onEnter: (els) => g.to(els, { y: 0, opacity: 1, duration: 0.9, ease: EASE, stagger: 0.07 }),
-    });
-  }, () => hidden && g.set(hidden, { clearProps: "transform,opacity" }));
 
   // Fonts change line lengths: re-measure once they're in.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
