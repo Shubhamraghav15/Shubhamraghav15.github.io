@@ -257,6 +257,7 @@
           <button class="btn btn-ghost" type="button" id="copy-mail" data-cursor="Copy" data-copy="subhamraghav9@gmail.com">Copy address</button>
           <span class="copy-note" id="copy-note" role="status" aria-live="polite"></span>
         </div>
+        <p class="ask-inline">Have a quick question first? <button type="button" data-ask data-cursor="Ask">Ask my resume assistant</button></p>
       </div>
       <ul class="cards">
         <li><a href="tel:+919582044111" data-cursor="Call"><small>Phone</small><b>+91 95820 44111</b></a></li>
@@ -284,11 +285,28 @@
   <p class="foot-base">© 2026 Subham Raghav · Bengaluru</p>
 </footer>
 
+<div class="ask away" id="ask">
+  <section class="ask-panel" id="ask-panel" role="dialog" aria-labelledby="ask-title" hidden>
+    <header class="ask-head">
+      <img class="ask-av" src="assets/portrait-face.webp" alt="" width="40" height="40">
+      <div class="ask-id"><b id="ask-title">Ask about Subham</b><small><span class="ask-live" aria-hidden="true"></span>Answers come from his resume</small></div>
+      <button class="ask-close" type="button" aria-label="Close the assistant">×</button>
+    </header>
+    <div class="ask-log" role="log" aria-live="polite"></div>
+    <form class="ask-form" autocomplete="off">
+      <input class="ask-input" type="text" name="q" maxlength="200" placeholder="Ask about experience, projects, tech…" aria-label="Your question">
+      <button class="ask-send" type="submit" aria-label="Send">↑</button>
+    </form>
+  </section>
+  <button class="ask-launch" type="button" aria-expanded="false" aria-controls="ask-panel" data-cursor="Ask"><span class="ask-pulse" aria-hidden="true"></span>Ask about me</button>
+</div>
+
 <div class="cursor" aria-hidden="true"><span class="cursor-ring"><b class="cursor-label"></b></span><span class="cursor-dot"></span></div>
 
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="site.js" defer></script>
 <script src="motion.js" defer></script>
+<script src="chat.js" defer></script>
 </body>
 </html>
