@@ -5,3 +5,10 @@ blender/out/
 .impeccable/
 PRODUCT.md
 blender/out2/
+
+# 3D avatar working files (rebuild with the scripts in blender/avatar/)
+blender/avatar/frames/
+blender/avatar/*.blend
+blender/avatar/*.blend1
+blender/avatar/*.png
+blender/avatar/source.webp

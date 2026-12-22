@@ -567,7 +567,7 @@
     if (who.startsWith("bot")) { // bot replies sit beside his avatar
       const row = document.createElement("div");
       row.className = "ask-row";
-      row.innerHTML = '<img class="ask-mini" src="assets/avatar.webp" alt="" width="28" height="28">';
+      row.innerHTML = '<img class="ask-mini" src="assets/avatar-3d-still.webp" alt="" width="28" height="28">';
       row.appendChild(el);
       log.appendChild(row);
       el.remove = () => row.remove();
@@ -610,11 +610,40 @@
     started = true;
     const hi = document.createElement("div");
     hi.className = "ask-hello";
-    hi.innerHTML = '<img src="assets/avatar-wave.webp" alt="" width="150" height="149">';
+    hi.innerHTML = '<span class="av3d bust" aria-hidden="true"></span>';
     log.appendChild(hi);
     bubble("<p>Hi, I'm Subham's resume assistant. Ask about his experience, projects or the tech he's used. Every answer comes from his resume.</p>", "bot");
     chips(["intro", "exp", "stack", "payments", "contact"]);
   }
+  /* ---------- 3D avatar: a Blender head-turn sweep (blender/avatar/) shown as a 5x5 sprite.
+     The head turns toward the pointer, and sways slowly on its own when the pointer is still. */
+  const AV_FRAMES = 25, AV_COLS = 5, AV_FLIP = 1; // frame 0 looks to the viewer's left, the last frame to the right
+  let avPointer = null, avLastMove = 0, avYaw = 0, avLast = 0;
+  const avEls = () => document.querySelectorAll(".av3d");
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { avPointer = e; avLastMove = performance.now(); } }, { passive: true });
+  function avFrame(el, yaw) { // yaw -1..1
+    const i = Math.round(((AV_FLIP * yaw + 1) / 2) * (AV_FRAMES - 1));
+    if (el._f === i) return;
+    el._f = i;
+    el.style.backgroundPosition = `${(i % AV_COLS) * 25}% ${Math.floor(i / AV_COLS) * 25}%`;
+  }
+  function avTick(now) {
+    const els = avEls();
+    let target;
+    if (avPointer && now - avLastMove < 2500) {
+      // look toward the pointer, judged from the panel (or the launcher when the panel is closed)
+      const ref = (root.classList.contains("open") ? panel : launch).getBoundingClientRect();
+      target = Math.max(-1, Math.min(1, (avPointer.clientX - (ref.left + ref.width / 2)) / (innerWidth * 0.35)));
+    } else target = Math.sin(now / 2400) * 0.55; // idle: a slow look around
+    // time-based easing (~0.2 s to settle), so slow devices and dropped frames turn at the same speed
+    const dt = Math.min(0.5, (now - (avLast || now)) / 1000); avLast = now;
+    avYaw += (target - avYaw) * (1 - Math.exp(-dt / 0.2));
+    els.forEach((el) => avFrame(el, avYaw));
+    requestAnimationFrame(avTick);
+  }
+  if (reduce) avEls().forEach((el) => avFrame(el, 0)); else requestAnimationFrame(avTick);
+  new MutationObserver(() => reduce && avEls().forEach((el) => el._f === undefined && avFrame(el, 0))).observe(log, { childList: true, subtree: true });
+
   // the trained intent model (~180 KB, gzipped on the wire) loads on first hover or open;
   // until it arrives, or if it fails, the keyword matcher answers on its own
   let modelReq = null;

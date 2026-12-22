@@ -22,3 +22,11 @@ Scrolling drives a car through a night city, stopping at one traffic signal per 
 - Training data: `nlp/intents.js` (example questions per intent, including an out-of-scope class).
 - Train: `node nlp/train.js` (augments the data, trains softmax regression on word, word-pair and character-trigram features, prunes and fine-tunes, writes `assets/intent-model.json`, prints accuracy on unseen questions).
 - Test: `node tests/chat.test.js` (300+ questions in `tests/cases.js`; `NO_MODEL=1` tests keyword matching alone).
+
+## 3D chat avatar
+
+The assistant's face is a 2.5D model of the illustrated avatar, built in Blender and shown as a sprite that turns toward the pointer.
+
+1. `blender/avatar/prep.py`: cut out the figure (rembg) and estimate depth (Depth Anything V2 Small, ONNX).
+2. `blender/avatar/build_avatar.py`: Blender, headless. A dense grid displaced by the depth map, textured with the cutout, rendered as a 25-frame head turn.
+3. `blender/avatar/pack.py`: packs the frames into `assets/avatar-3d.webp` (waving bust), `assets/avatar-3d-face.webp` (head) and `assets/avatar-3d-still.webp`.
