@@ -3,22 +3,22 @@
 // anything not covered gets an honest "not on the resume" and a way to ask him directly.
 (() => {
   const MAIL = "subhamraghav9@gmail.com";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- knowledge: topics ---------------- */
   const T = [
-    { id: "intro", q: "Give me the short version", keys: ["who", "who is", "about", "summary", "introduce", "short version", "overview", "profile", "background", "yourself", "himself", "subham"],
+    { id: "intro", q: "Give me the short version", keys: ["who", "who is", "about", "about him", "tell me about him", "about subham", "about himself", "summary", "introduce", "introduction", "short version", "overview", "profile", "background", "himself", "subham", "full stack", "fullstack", "elevator pitch", "tldr", "describe him"],
       a: `<p>Subham is a backend-focused <b>Senior Full Stack Engineer</b> in Bengaluru with <b>5.5 years</b> of experience.</p>
 <p>He builds backend services, APIs and data models with Python (Django, FastAPI), Node.js and AWS, and ships the React and React Native apps on top. His focus is consistency, fault tolerance and performance: payments that reconcile, ledgers, access control.</p>
 <p>He led a 6-engineer team that shipped 8 production platforms, and built systems serving 10K+ monthly active users.</p>`,
       next: ["exp", "stack", "projects"] },
 
-    { id: "years", q: "How many years of experience?", keys: ["years", "how long", "experience level", "seniority", "senior", "how experienced", "total experience", "yoe"],
+    { id: "years", q: "How many years of experience?", keys: ["years", "how long", "experience level", "seniority", "senior", "how experienced", "total experience", "yoe", "gap", "career gap", "since when", "fresher", "junior"],
       a: `<p><b>5.5 years</b>, all in full stack roles with a backend lean, starting September 2021.</p>
 <ul><li>VOX India: Senior Software Developer (Jul 2026–now)</li><li>Delimp Technologies: Senior Full Stack Engineer & Team Lead (Oct 2024–Jun 2026)</li><li>Unicorn Tech Media: Full Stack Developer (Nov 2022–Jul 2024)</li><li>Simply Logistics: Full Stack Developer (Sep 2021–Oct 2022)</li></ul>`,
       next: ["lead", "vox", "delimp"] },
 
-    { id: "exp", q: "Walk me through his experience", keys: ["experience", "work history", "career", "jobs", "companies", "worked at", "previous roles", "employment", "roles", "timeline", "where has he worked", "work experience"],
+    { id: "exp", q: "Walk me through his experience", keys: ["experience", "work history", "career", "jobs", "companies", "worked at", "previous roles", "employment", "roles", "timeline", "where has he worked", "work experience", "walk me through"],
       a: `<p>Four teams over 5.5 years:</p>
 <ul><li><b>VOX India</b> (2026–now): built the VPL Installer Rewards app end to end and ran its nationwide pilot with ~4,000 installers.</li>
 <li><b>Delimp Technologies</b> (2024–2026): led 6 developers and shipped 8 platforms across AI, CRM and fintech.</li>
@@ -59,7 +59,7 @@
 <li>Worked with product and QA on structured testing and regression checks.</li></ul>`,
       next: ["exp", "security", "stack"] },
 
-    { id: "lead", q: "Has he led a team?", keys: ["lead", "leader", "leadership", "manage", "managed", "management", "mentor", "mentored", "team size", "people", "sprint"],
+    { id: "lead", q: "Has he led a team?", keys: ["lead", "led", "team", "leader", "leadership", "manage", "managed", "management", "mentor", "mentored", "team size", "people manager", "sprint", "code review", "code reviews", "agile", "scrum", "kanban", "hands on"],
       a: `<p>Yes. At Delimp Technologies he led a team of <b>6 developers</b> and owned architecture, sprint planning and delivery of <b>8 production platforms</b> built from scratch.</p>
 <p>He ran code reviews, owned services across the whole lifecycle (design to monitoring and incidents), and mentored engineers on microservices, secure API design and event-driven architecture. At VOX India he led the installer pilot to completion.</p>`,
       next: ["delimp", "reliability", "hire"] },
@@ -92,7 +92,7 @@
 <li>Backed by <b>40 unit tests</b> on pricing and plan lifecycle.</li></ul>`,
       next: ["mobile", "payments", "projects"] },
 
-    { id: "chatapp", q: "Is any of his code public?", keys: ["github", "open source", "public code", "chat app", "chat application", "code sample", "his code", "see his code", "code", "repo", "repository", "django channels"],
+    { id: "chatapp", q: "Is any of his code public?", keys: ["github", "open source", "public code", "chat app", "chat application", "code sample", "his code", "see his code", "code", "repo", "sample work", "source code", "repository", "django channels"],
       a: `<p>Yes. His <b>real-time chat app</b> is public at <a href="https://github.com/Shubhamraghav15/chat-app" target="_blank" rel="noopener">github.com/Shubhamraghav15/chat-app</a>.</p>
 <p>It's built with Django Channels, Redis, PostgreSQL and React: JWT-authenticated WebSockets, unread notifications, 15 automated tests and CI on GitHub Actions. Most of his other work is private client code.</p>`,
       next: ["backend", "testing", "projects"] },
@@ -114,7 +114,7 @@
 <p>Ask about any one, like "has he used Redis?", to see where he used it.</p>`,
       next: ["backend", "aws", "mobile"] },
 
-    { id: "backend", q: "How strong is he on backend?", keys: ["backend", "back end", "server side", "api", "apis", "api design", "rest", "microservice", "microservices", "service layer", "architecture", "system design", "distributed"],
+    { id: "backend", q: "How strong is he on backend?", keys: ["backend", "back end", "server side", "api", "apis", "api design", "rest", "microservice", "microservices", "service layer", "architecture", "architect", "system design", "distributed", "design patterns", "integrations", "integration", "third party"],
       a: `<p>Backend is his core. He designs reusable service layers, API contracts and versioning, and event-driven workflows.</p>
 <ul><li>REST microservices at Delimp that other engineers built on across products.</li>
 <li>Event-driven backends on Supabase edge functions, DB triggers and Node.js.</li>
@@ -142,7 +142,7 @@
 <p>The pattern: webhooks verified and deduplicated by event ID, ledger entries instead of balances, retry-safe processing.</p>`,
       next: ["betternotes", "reliability", "hire"] },
 
-    { id: "reliability", q: "Reliability and performance wins?", keys: ["reliability", "performance", "optimize", "optimise", "optimization", "fault", "fault tolerant", "scale", "scalable", "scalability", "latency", "speed", "faster", "idempotency", "retries", "incident", "uptime", "monitoring"],
+    { id: "reliability", q: "Reliability and performance wins?", keys: ["reliability", "reliable", "performance", "optimize", "optimise", "optimization", "optimisation", "fault", "fault tolerant", "scalable", "scalability", "latency", "speed", "faster", "idempotency", "idempotent", "retries", "incident", "incidents", "uptime", "monitoring", "on call", "production issues", "debugging", "bugs", "consistency", "consistent", "data integrity", "correctness", "double charge"],
       a: `<ul><li>Production failures cut by <b>over 30%</b> at Delimp through validation, retries and fault-tolerant design.</li>
 <li>API response times improved by <b>up to 25%</b> (Delimp), and performance improved 25% on 91Astrology.</li>
 <li>Data rendering <b>20% faster</b> at Simply Logistics; queries <b>40% faster</b> through indexing on Giz Next.</li>
@@ -185,23 +185,23 @@
 <p>He led a team to 2nd place in an inter-college drone competition and contributed to the Student Council.</p>`,
       next: ["exp", "intro", "contact"] },
 
-    { id: "hire", q: "Why should we hire him?", keys: ["why hire", "hire", "strength", "strengths", "fit", "stand out", "unique", "good at", "best at", "value", "why him", "pitch"],
+    { id: "hire", q: "Why should we hire him?", keys: ["why hire", "hire", "strength", "strengths", "fit", "stand out", "unique", "good at", "best at", "value", "why him", "pitch", "startup", "is he good", "rate him", "recommend", "worth", "superpower", "should we", "compare", "candidates", "better than"],
       a: `<ul><li><b>Backend depth where it matters:</b> payments, ledgers, access control and integrations that have to be correct, with results like 90% fewer payment inconsistencies and a ~99% success rate on government APIs.</li>
 <li><b>Ships the whole product:</b> APIs and data models through to React and React Native apps.</li>
 <li><b>Proven lead:</b> 6 engineers, 8 production platforms, plus a nationwide pilot run to completion.</li>
 <li><b>Owns it in production:</b> monitoring, incidents, performance (failures down 30%+, APIs up to 25% faster).</li></ul>`,
       next: ["contact", "projects", "lead"] },
 
-    { id: "location", q: "Where is he based? Remote?", keys: ["location", "based", "where", "city", "bengaluru", "bangalore", "remote", "relocate", "relocation", "onsite", "hybrid", "office", "wfh"],
+    { id: "location", q: "Where is he based? Remote?", keys: ["location", "based", "where", "city", "bengaluru", "bangalore", "remote", "relocate", "relocation", "onsite", "on site", "hybrid", "office", "wfh", "work from home", "abroad", "visa", "timezone", "time zone", "lives"],
       a: `<p>He's based in <b>Bengaluru</b> and open to senior backend and full stack roles in Bengaluru or remote.</p>`,
       next: ["availability", "contact", "intro"] },
 
-    { id: "availability", q: "Is he open to new roles?", keys: ["available", "availability", "open to", "looking", "job search", "notice", "notice period", "join", "joining", "start date", "when can", "opportunities", "hiring"],
+    { id: "availability", q: "Is he open to new roles?", keys: ["available", "availability", "open to", "looking", "job search", "notice", "notice period", "join", "joining", "start date", "when can", "opportunities", "hiring", "freelance work", "contract", "part time", "full time", "immediate", "switch", "job change", "weekends", "overtime", "shift", "night shift"],
       a: `<p>Yes, he's open to <b>senior backend and full stack roles</b>.</p>
 <p>For notice period, start date and other specifics, email him: <a href="mailto:${MAIL}">${MAIL}</a>. Email gets the fastest reply.</p>`,
       next: ["contact", "hire", "location"] },
 
-    { id: "salary", q: "What are his salary expectations?", keys: ["salary", "ctc", "compensation", "pay", "package", "expected", "expectation", "lpa", "rate", "hourly"],
+    { id: "salary", q: "What are his salary expectations?", keys: ["salary", "ctc", "compensation", "package", "expected ctc", "expectation", "expectations", "lpa", "hourly rate", "day rate", "how much does he charge", "budget"],
       a: `<p>That's best discussed with him directly. Email <a href="mailto:${MAIL}">${MAIL}</a> and he'll reply quickly.</p>`,
       next: ["contact", "availability"] },
 
@@ -216,11 +216,74 @@
       a: `<p>Here it is: <a href="assets/Subham-Raghav-Resume.pdf" download>download the resume (PDF)</a>. It's also linked at the top right of the page.</p>`,
       next: ["contact", "intro"] },
 
-    { id: "hello", q: "Hi", keys: ["hi", "hello", "hey", "yo", "hola", "namaste", "good morning", "good evening"],
+    { id: "impact", q: "What are his biggest results?", keys: ["impact", "impressive", "highlights", "achievement", "achievements", "accomplishment", "accomplishments", "metrics", "numbers", "results", "biggest", "how many users", "users", "mau", "traffic", "scale", "proudest", "wins"],
+      a: `<ul><li><b>10K+ monthly users</b> and <b>50K+ AI operations a month</b> on BetterNotes AI.</li>
+<li><b>5,000+ government registrations a month</b> at a <b>~99% success rate</b> (Business Registrations Australia).</li>
+<li><b>~4,000 installers</b> and ~12,000 submissions in VOX's nationwide pilot.</li>
+<li><b>8 production platforms</b> shipped while leading 6 engineers.</li>
+<li>Payment inconsistencies down <b>over 90%</b>, production failures down <b>over 30%</b>, APIs up to <b>25% faster</b>, manual processing down <b>80–90%</b>.</li>
+<li><b>500K+ monthly views</b> on Giz Next modules; <b>10,000+ transactions a month</b> on 91Astrology.</li></ul>`,
+      next: ["hire", "projects", "reliability"] },
+
+    { id: "domains", q: "Which industries has he worked in?", keys: ["domain", "domains", "industry", "industries", "sector", "sectors", "healthcare", "health", "banking", "insurance", "edtech", "retail", "saas", "b2b", "b2c", "enterprise", "manufacturing", "media", "crm", "ecommerce", "e commerce", "international", "clients", "global", "overseas", "foreign"],
+      a: `<ul><li><b>Fintech & payments:</b> Stripe, Braintree and Cashfree flows, ledgers, and an app for a SEBI-registered research analyst.</li>
+<li><b>AI SaaS:</b> BetterNotes AI and credit-based AI platforms at Delimp.</li>
+<li><b>CRM & e-commerce:</b> HubSpot integrations and WooCommerce-to-warehouse sync.</li>
+<li><b>Government services:</b> ASIC business registrations in Australia.</li>
+<li><b>Logistics:</b> shipment tracking at Simply Logistics.</li>
+<li><b>Consumer & manufacturing:</b> VOX's installer rewards programme, plus astrology and media platforms.</li>
+<li><b>Outside India:</b> Business Registrations Australia, built on Australian (ASIC) government APIs.</li></ul>
+<p>Healthcare, banking and insurance aren't on his resume.</p>`,
+      next: ["payments", "ai", "exp"] },
+
+    { id: "soft", q: "How does he work with others?", keys: ["communicator", "communication", "soft skills", "team player", "collaboration", "collaborate", "stakeholders", "cross functional", "teamwork", "attitude", "work style", "culture"],
+      a: `<p>From his resume:</p>
+<ul><li>Led 6 developers through sprint planning, code reviews and delivery at Delimp, and mentored engineers on microservices, secure API design and event-driven architecture.</li>
+<li>Worked with product and QA teams on structured testing and regression validation (Simply Logistics), and with DevOps on Docker-based CI/CD.</li>
+<li>Contributed to architecture decisions and cross-team troubleshooting at Unicorn Tech Media.</li>
+<li>Ran VOX's pilot with 3 admins (including the CEO) and ~30 support staff.</li></ul>
+<p>For a real sense of how he communicates, talk to him: <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
+      next: ["lead", "behaviour", "contact"] },
+
+    { id: "behaviour", q: "How does he handle hard problems?", keys: ["weakness", "weaknesses", "failure", "failed", "mistake", "mistakes", "conflict", "challenge", "challenges", "challenging", "hardest", "difficult", "pressure", "deadline", "deadlines", "disagree", "problem solving", "tough", "stress", "crisis"],
+      a: `<p>Interview-style questions like that are best asked to him directly. One real example from his resume:</p>
+<p><b>Booking platform recovery:</b> a paragliding booking platform broke after AI-generated changes. He restored it in <b>2 days</b>, eliminating double pilot assignment, fixing a post-payment 404 and rebuilding geo-matching between bookings and pilots.</p>
+<p>At Delimp he also cut production failures by over 30% through validation, retries and fault-tolerant design.</p>`,
+      next: ["reliability", "lead", "contact"] },
+
+    { id: "certs", q: "Any certifications or awards?", keys: ["certification", "certifications", "certified", "certificate", "certificates", "course", "courses", "award", "awards", "hackathon", "competition"],
+      a: `<p>No certifications are listed on his resume.</p>
+<p>From college: he led a team to <b>2nd place in an inter-college drone competition</b> and contributed to the Student Council (B.Tech CS, AKTU, 2017–2021).</p>`,
+      next: ["education", "impact", "exp"] },
+
+    { id: "bot", q: "Who am I talking to?", keys: ["are you a bot", "are you ai", "are you human", "are you real", "who are you", "what are you", "chatgpt", "who made you", "who built you", "how do you work", "is this ai", "are you subham", "talking to", "bot", "robot", "assistant"],
+      a: `<p>I'm a small assistant built into Subham's site. I'm not an AI model: I match your question to answers written from his resume, so everything I say comes from there.</p>
+<p>For anything I can't answer, email him at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
+      next: ["intro", "stack", "contact"] },
+
+    { id: "site", q: "How was this site built?", keys: ["this site", "this website", "this portfolio", "website built", "site built", "built this", "made this", "how is this site", "how was this", "gsap", "animations"],
+      a: `<p>It's a static site with no build step: hand-written HTML, CSS and JavaScript, with GSAP and ScrollTrigger for the animations, this assistant in plain JavaScript, hosted on GitHub Pages.</p>
+<p>There's also a night-drive version, with a city rendered in Blender, at <a href="noir/">/noir/</a>.</p>`,
+      next: ["frontend", "projects", "intro"] },
+
+    { id: "personal", q: "Anything outside work?", keys: ["age", "how old", "married", "wife", "girlfriend", "family", "religion", "caste", "kids", "children", "hobbies", "hobby", "birthday", "born", "height", "personal", "single", "dating", "parents", "hometown", "native place", "free time", "fun", "interests", "languages does he speak", "speak"],
+      a: `<p>I stick to Subham's professional background, so I can't help with personal questions.</p>
+<p>The one non-work item on his resume: he led a college team to 2nd place in an inter-college drone competition.</p>`,
+      next: ["intro", "projects", "contact"] },
+
+    { id: "offtopic", q: "Something else", keys: ["weather", "joke", "news", "cricket", "football", "movie", "movies", "song", "music", "recipe", "food", "politics", "election", "capital of", "who won", "meaning of life", "write me", "write a", "poem", "homework", "solve", "calculate"],
+      a: `<p>That's outside what I know. I only cover Subham's work: experience, projects, stack and how to reach him.</p>`,
+      next: ["intro", "projects", "stack"] },
+
+    { id: "abuse", q: "Not helpful", keys: ["stupid", "idiot", "dumb", "useless", "fuck", "shit", "sucks", "hate", "bad bot", "trash", "worst", "garbage"],
+      a: `<p>Sorry this isn't helping. I only know his resume, so specific questions work best. You can also reach him directly at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
+      next: ["intro", "exp", "contact"] },
+
+    { id: "hello", q: "Hi", keys: ["hi", "hello", "hey", "heya", "yo", "hola", "namaste", "good morning", "good evening", "good afternoon", "sup"],
       a: `<p>Hi! Ask me anything about Subham's experience, projects or tech stack.</p>`,
       next: ["intro", "exp", "stack"] },
 
-    { id: "thanks", q: "Thanks", keys: ["thanks", "thank you", "thx", "great", "cool", "awesome", "nice", "perfect"],
+    { id: "thanks", q: "Thanks", keys: ["thanks", "thank you", "thx", "ty", "cheers", "appreciate", "bye", "goodbye", "see you"],
       a: `<p>Glad that helped. If you'd like to talk to Subham himself: <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
       next: ["contact", "resume"] },
   ];
@@ -237,7 +300,7 @@
     ["JavaScript", ["javascript", "js", "es6"], "Throughout his Node.js, React and React Native work since 2021."],
     ["NestJS", ["nestjs", "nest"], "Listed in his backend stack."],
     ["Express", ["express", "expressjs"], "Node + Express services at Unicorn Tech Media."],
-    ["PHP", ["php", "laravel"], "BetterNotes AI and Business Registrations Australia backends. (Laravel specifically isn't on his resume.)"],
+    ["PHP", ["php"], "BetterNotes AI and Business Registrations Australia backends."],
     ["GraphQL", ["graphql", "gql"], "AWS AppSync GraphQL APIs at Unicorn Tech Media, and on 91Astrology for 1,000+ concurrent connections."],
     ["AWS AppSync", ["appsync"], "GraphQL APIs at Unicorn Tech Media and 91Astrology."],
     ["REST APIs", ["rest", "restful"], "REST microservices with API contracts and versioning at Delimp; REST at Unicorn."],
@@ -249,77 +312,190 @@
     ["Redux", ["redux"], "Part of his React toolkit for state management."],
     ["PostgreSQL", ["postgres", "postgresql", "psql"], "His chat app, plus Supabase-backed products (BetterNotes AI, Daily Equity) with triggers and row-level security."],
     ["MongoDB", ["mongo", "mongodb", "mongoose"], "MongoDB with Mongoose: data modelling, schema validation and indexing."],
-    ["MySQL", ["mysql", "sql server"], "MySQL is in his data stack. (SQL Server isn't on his resume.)"],
+    ["MySQL", ["mysql"], "Part of his data stack, alongside PostgreSQL and MongoDB."],
     ["Redis", ["redis", "cache", "caching"], "Redis powers his real-time chat app; caching work at Unicorn Tech Media."],
     ["Supabase", ["supabase", "edge function", "edge functions", "rls", "row level security"], "BetterNotes AI (triggers + edge functions for credits), Delimp's event-driven backends, and Daily Equity (RLS, 9 edge functions)."],
-    ["AWS", ["aws", "amazon web services"], "EC2, S3, Lambda, AppSync, Amplify, Serverless: the VOX app backend, Unicorn's AppSync APIs, and Business Registrations Australia on Amplify + S3."],
+    ["AWS", ["aws", "amazon web services", "ec2", "s3", "lambda", "amplify", "serverless", "cloud"], "EC2, S3, Lambda, AppSync, Amplify, Serverless: the VOX app backend, Unicorn's AppSync APIs, and Business Registrations Australia on Amplify + S3."],
     ["Docker", ["docker", "container", "containers"], "Docker-based CI/CD with DevOps at Delimp."],
-    ["CI/CD", ["github actions", "cicd", "ci cd", "pipeline", "pipelines"], "GitHub Actions CI on his chat app; Docker-based CI/CD at Delimp."],
+    ["CI/CD", ["github actions", "cicd", "ci cd", "ci pipeline", "deployment pipeline"], "GitHub Actions CI on his chat app; Docker-based CI/CD at Delimp."],
     ["Stripe", ["stripe"], "BetterNotes AI, Business Registrations Australia, Reyoonite/Klara and Delimp, all with webhook-driven, ledger-based tracking."],
-    ["Braintree", ["braintree", "paypal"], "Business Registrations Australia, alongside Stripe."],
-    ["Cashfree", ["cashfree", "razorpay", "upi"], "Daily Equity: signature-verified Cashfree webhooks and refunds. (Razorpay isn't on his resume.)"],
+    ["Braintree", ["braintree"], "Business Registrations Australia, alongside Stripe."],
+    ["Cashfree", ["cashfree"], "Daily Equity: signature-verified Cashfree webhooks and refunds."],
     ["HubSpot", ["hubspot", "crm"], "HubSpot CRM integration at Delimp, and workflow automation on Reyoonite/Klara (~70% less overhead)."],
     ["WooCommerce", ["woocommerce", "wordpress", "ecommerce", "e commerce"], "Python cron sync between WooCommerce and a third-party warehouse system at Delimp (2 apps, 50+ SKUs)."],
     ["Payload CMS", ["payload", "cms"], "The paragliding booking-platform recovery."],
     ["JWT", ["jwt", "json web token", "token"], "JWT auth across Delimp services, at Simply Logistics, and for WebSockets in his chat app."],
     ["Auth0", ["auth0"], "Listed in his security toolkit."],
     ["Jest", ["jest", "mocha", "chai", "postman"], "Jest, Mocha, Chai and Postman for API and unit testing; 40 unit tests in Daily Equity."],
-    ["Microservices", ["microservices", "microservice", "event driven", "event-driven", "queue", "queues", "async", "asynchronous"], "REST microservices and event-driven backends at Delimp; microservice decisions at Unicorn."],
+    ["Microservices", ["microservices", "microservice", "event driven", "queue", "async", "asynchronous", "message queue"], "REST microservices and event-driven backends at Delimp; microservice decisions at Unicorn."],
+    ["Cron & sync jobs", ["cron", "cron jobs", "cronjob", "sync job", "sync jobs", "etl", "data pipeline", "data pipelines", "scheduled jobs", "background jobs"], "Python sync jobs scheduled via cron that keep WooCommerce and a third-party warehouse system consistent (2 apps, 50+ SKUs) at Delimp, plus retry pipelines for 5,000+ monthly ASIC registrations."],
+    ["SQL", ["sql"], "PostgreSQL and MySQL: data modelling, indexing and query optimisation (40% faster queries on Giz Next, 20% faster rendering at Simply Logistics)."],
+    ["HTML & CSS", ["html", "css", "html5", "css3"], "Not listed by name on his resume, but they underpin all his React and Next.js frontend work."],
+    ["Git", ["git", "version control"], "Not listed by name on his resume; his public code is on GitHub and he runs CI with GitHub Actions."],
+    ["Linux", ["linux", "ubuntu", "unix", "bash", "shell scripting"], "Not listed by name on his resume; he deploys on AWS EC2 and owns production server operations for three VOX web properties."],
+    ["Webhooks", ["webhook"], "Stripe, Braintree and Cashfree webhooks: verified, deduplicated by event ID and retry-safe, across BetterNotes AI, Business Registrations Australia, Reyoonite/Klara and Daily Equity."],
+    ["OpenAI / LLM APIs", ["openai", "chatgpt api", "llm api", "gpt api"], "Not listed by name on his resume. His AI work is the platform side: BetterNotes AI (10K+ MAU, 50K+ AI operations/month) and credit-based access control for AI platforms at Delimp."],
   ];
-  const TOPIC_OF = { "AWS": "aws", "React Native": "mobile", "Stripe": "payments", "Jest": "testing", "JWT": "security", "Docker": "aws", "CI/CD": "aws", "React": "frontend", "Microservices": "backend" };
-  const UNKNOWN_HINT = /\b(java|spring|golang|go lang|rust|kotlin|swift|flutter|dart|angular|vue|svelte|kubernetes|k8s|terraform|azure|gcp|google cloud|kafka|rabbitmq|elasticsearch|c\+\+|c#|\.net|dotnet|ruby|rails|scala|hadoop|spark|tensorflow|pytorch|snowflake|dynamodb|cassandra|graphql federation|solidity|blockchain)\b/;
+  /* ---------------- knowledge: things NOT on the resume (answered honestly) ---------------- */
+  const UNKNOWN = [
+    ["Java", ["java", "jvm"]], ["Spring Boot", ["spring boot", "springboot", "spring"]], ["Go", ["golang", "go lang", "go language"]],
+    ["Rust", ["rust"]], ["Kotlin", ["kotlin"]], ["Swift", ["swift", "swiftui"]], ["Flutter", ["flutter", "dart"]],
+    ["Angular", ["angular", "angularjs"]], ["Vue", ["vue", "vuejs", "nuxt"]], ["Svelte", ["svelte", "sveltekit"]],
+    ["Kubernetes", ["kubernetes", "k8s", "helm", "eks"]], ["Terraform", ["terraform", "ansible", "pulumi", "cloudformation"]],
+    ["Azure", ["azure"]], ["Google Cloud", ["gcp", "google cloud", "bigquery"]], ["Firebase", ["firebase", "firestore"]],
+    ["Kafka", ["kafka"]], ["RabbitMQ", ["rabbitmq", "rabbit mq"]], ["Elasticsearch", ["elasticsearch", "elastic search", "opensearch"]],
+    ["C++", ["c++", "cpp"]], ["C#/.NET", ["c#", "csharp", "dotnet", "net core", "asp net"]], ["Ruby on Rails", ["ruby", "rails"]],
+    ["Scala", ["scala"]], ["Elixir", ["elixir"]], ["Hadoop / Spark", ["hadoop", "spark", "pyspark", "airflow"]],
+    ["ML frameworks (TensorFlow, PyTorch, pandas)", ["tensorflow", "pytorch", "keras", "scikit", "sklearn", "pandas", "numpy"]],
+    ["LangChain / RAG", ["langchain", "llamaindex", "rag", "vector database", "vector db", "pinecone"]],
+    ["Snowflake", ["snowflake", "redshift", "databricks"]], ["DynamoDB", ["dynamodb", "dynamo"]], ["Cassandra", ["cassandra"]],
+    ["Neo4j", ["neo4j"]], ["Oracle", ["oracle", "plsql"]], ["SQL Server", ["sql server", "mssql"]],
+    ["ORMs like Prisma", ["prisma", "sequelize", "typeorm", "sqlalchemy", "drizzle"]], ["Blockchain", ["blockchain", "solidity", "web3", "ethereum", "smart contract"]],
+    ["Tailwind / Bootstrap", ["tailwind", "tailwindcss", "bootstrap", "sass", "scss"]], ["Webpack / Vite", ["webpack", "vite", "babel"]],
+    ["Jenkins / GitLab CI", ["jenkins", "gitlab", "circleci", "argocd"]], ["Nginx", ["nginx", "apache"]],
+    ["Selenium / Cypress / Playwright", ["selenium", "cypress", "playwright", "pytest", "junit"]], ["Celery", ["celery"]],
+    ["gRPC", ["grpc", "protobuf"]], ["Vercel / Netlify / Heroku", ["vercel", "netlify", "heroku", "digitalocean"]],
+    ["Unity / Unreal", ["unity", "unreal"]], ["AWS SQS / SNS / Kinesis", ["sqs", "sns", "kinesis", "eventbridge"]],
+    ["Laravel", ["laravel", "symfony", "codeigniter"]], ["Shopify", ["shopify", "magento"]], ["Salesforce", ["salesforce"]],
+    ["Razorpay", ["razorpay"]], ["Micro-frontends", ["microfrontends", "micro frontends", "micro frontend", "module federation"]], ["PayPal", ["paypal"]], ["Figma", ["figma"]], ["Kubernetes", ["openshift"]],
+  ];
+  const TOPIC_OF = { "AWS": "aws", "React Native": "mobile", "Stripe": "payments", "Jest": "testing", "JWT": "security", "Docker": "aws",
+    "CI/CD": "aws", "React": "frontend", "Microservices": "backend", "REST APIs": "backend", "Supabase": null };
 
   /* ---------------- matching ---------------- */
-  const norm = (s) => " " + s.toLowerCase().replace(/[’']/g, "").replace(/node\.js/g, "nodejs").replace(/next\.js/g, "nextjs").replace(/[^a-z0-9+#&\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
-  const has = (text, k) => text.includes(" " + k + " ") || (k.length > 4 && text.includes(" " + k));
-
-  const GENERIC = new Set(["experience", "skills", "about", "who", "built", "now", "where", "tech", "tools", "current"]);
-  function scoreTopics(text) {
-    let best = null, bestScore = 0;
-    for (const t of T) {
+  const norm = (s) => " " + String(s).toLowerCase().replace(/[’'`]/g, "").replace(/node\.js/g, "nodejs").replace(/next\.js/g, "nextjs")
+    .replace(/vue\.js/g, "vuejs").replace(/\.net/g, " dotnet").replace(/[^a-z0-9+#&\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  const STOP = new Set("the a an is are was were be been he his him she her they them their you your i me my we our it its this that these those what which who whom whose when where why how does do did done has have had can could would should will shall may might must of in on at to for from with by about as and or but not no yes any some all more most much many very just also too so than then there here into over under again only own same other such out up down off".split(" "));
+  const kn = (k) => norm(k).trim();
+  const VOCAB = new Set();
+  [...T.flatMap((t) => t.keys), ...TECH.flatMap((t) => t[1]), ...UNKNOWN.flatMap((t) => t[1])].forEach((k) => { const x = kn(k); if (!x.includes(" ")) VOCAB.add(x); });
+  function lev(a, b) {
+    const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j), pp = prev;
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1);
+      }
+      pp = prev; prev = cur;
+    }
+    return prev[n];
+  }
+  // 1 = exact (or plural, or a longer word starting with the key), 0.8 = typo, 0 = no
+  function match(text, toks, key) {
+    const k = kn(key);
+    if (!k) return 0;
+    if (k.includes(" ")) return text.includes(" " + k + " ") ? 1 : 0;
+    for (const t of toks) {
+      if (t === k || (k.length >= 3 && ((t.endsWith("s") && t.slice(0, -1) === k) || (t.endsWith("es") && t.slice(0, -2) === k)))) return 1;
+      if (k.length > 4 && t.startsWith(k)) return 1;
+    }
+    if (k.length >= 5) for (const t of toks) {
+      if (t.length < 5 || VOCAB.has(t) || STOP.has(t) || t[0] !== k[0]) continue;
+      if (lev(t, k) <= (k.length >= 8 ? 2 : 1)) return 0.8;
+    }
+    return 0;
+  }
+  const GENERIC = new Set(["experience", "skills", "about", "who", "built", "now", "where", "tech", "tools", "current", "work", "code"]);
+  const SOFT = new Set(["intro", "hello", "thanks"]);
+  function rankTopics(text, toks) {
+    return T.map((t) => {
       let s = 0;
-      for (const k of t.keys) if (has(text, norm(k).trim())) s += GENERIC.has(k) ? 0.75 : k.includes(" ") ? 3 : 2;
-      if (t.id === "intro") s *= 0.5; // only wins when nothing specific matched
-      if (s > bestScore) { bestScore = s; best = t; }
-    }
-    return { best, bestScore };
+      for (const k of t.keys) {
+        const m = match(text, toks, k); if (!m) continue;
+        const phrase = kn(k).includes(" ");
+        // greetings and the overview's single words only win when nothing specific matched
+        s += m * (GENERIC.has(k) ? 0.75 : phrase ? 3 : 2) * (SOFT.has(t.id) && !phrase ? 0.5 : 1);
+      }
+      return { t, s };
+    }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
   }
+  function techHits(text, toks) {
+    const hits = [];
+    for (const [list, known] of [[TECH, true], [UNKNOWN, false]]) for (const e of list) {
+      let bestA = null, bestM = 0;
+      for (const a of e[1]) { const m = match(text, toks, a); if (m > bestM || (m === bestM && m && a.length > bestA.length)) { bestM = m; bestA = a; } }
+      if (bestM) hits.push({ e, known, alias: kn(bestA) });
+    }
+    // "React Native" also contains "React"; "SQL Server" contains "SQL": keep the longer one
+    const kept = hits.filter((h) => !hits.some((o) => o !== h && o.alias !== h.alias && (" " + o.alias + " ").includes(" " + h.alias + " ")));
+    const seen = new Set();
+    return kept.filter((h) => (seen.has(h.e[0]) ? false : seen.add(h.e[0])));
+  }
+  const FALLBACK = () => ({ kind: "fallback", ids: [], html: `<p>I only know what's on Subham's resume, and I couldn't match that question. Try one of these, or email him at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`, next: ["intro", "exp", "stack", "projects"] });
+  const topicRes = (t, extra = "") => ({ kind: "topic", ids: [t.id], html: t.a + extra, next: t.next, last: t.id });
 
-  function answer(raw) {
-    const text = norm(raw);
-    // which alias matched each technology; drop "React" when "React Native" also matched
-    let techHits = TECH.map((t) => [t, t[1].filter((a) => has(text, a)).sort((x, y) => y.length - x.length)[0]]).filter(([, m]) => m);
-    techHits = techHits.filter(([, m]) => !techHits.some(([, o]) => o !== m && o.includes(m))).map(([t]) => t);
-    const { best, bestScore } = scoreTopics(text);
-    const techish = /\b(use|used|using|know|knows|worked|work with|experience with|experience in|familiar|proficient|skilled|tried|does he|has he|can he)\b/.test(text);
+  function answer(raw, ctx = {}) {
+    const text = norm(raw).slice(0, 400);
+    const toks = text.trim().split(" ").filter(Boolean);
+    if (!toks.length) return FALLBACK();
 
-    // "Has he used Java?": an honest no beats a guess
-    const unk = text.match(UNKNOWN_HINT);
-    if (unk && !techHits.length) {
-      return { html: `<p><b>${cap(unk[1])}</b> isn't on Subham's resume. His core is Python, Node.js/TypeScript and PHP on the backend, with React and React Native on top.</p><p>If it matters for your role, ask him directly: <a href="mailto:${MAIL}">${MAIL}</a>.</p>`, next: ["stack", "backend", "contact"] };
+    // follow-ups: "tell me more", "what else", "yes"
+    const more = /^ (tell me more|more|more please|more details|details|elaborate|go on|continue|what else|anything else|and|then|next|keep going|expand) $/.test(text) || / (tell me more|more about (that|this|it)|elaborate|go deeper) /.test(text);
+    if (more && toks.length <= 6) {
+      const last = byId[ctx.last], nxt = last && last.next.find((id) => id !== last.id && byId[id]);
+      return nxt ? { ...topicRes(byId[nxt]), kind: "more" } : { ...topicRes(byId.intro), kind: "more" };
     }
-    // Specific technologies: where he used each one
-    if (techHits.length && (techish || bestScore < 4 || techHits.length > 1)) {
-      const r = techAnswer(techHits, best, bestScore);
-      if (unk) r.html += `<p><b>${cap(unk[1])}</b> isn't on his resume, though.</p>`;
-      return r;
+    if (/^ (yes|yeah|yep|sure|ok|okay|k|alright|please|go ahead|hmm|hm|cool|nice|great|wow|interesting) $/.test(text)) {
+      const last = byId[ctx.last];
+      return { kind: "ack", ids: [], html: "<p>Sure. Pick one of these, or ask anything about his work.</p>", next: last ? last.next : ["intro", "exp", "stack", "projects"], last: ctx.last };
     }
-    if (best && bestScore >= 0.7) return { html: best.a, next: best.next };
-    return {
-      html: `<p>I only know what's on Subham's resume, and I couldn't match that question. Try one of these, or email him at <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
-      next: ["intro", "exp", "stack", "projects"],
-    };
+
+    const ranked = rankTopics(text, toks);
+
+    // "What did he do in 2023?": map years to the jobs he held then
+    const years = [...text.matchAll(/ (20(?:1[7-9]|2[0-9])) /g)].map((m) => +m[1]);
+    if (years.length && (!ranked[0] || ranked[0].s < 3)) {
+      const span = years.length > 1 ? [Math.min(...years), Math.max(...years)] : [years[0], years[0]];
+      const JOBS = [["simply", 2021, 2022], ["unicorn", 2022, 2024], ["delimp", 2024, 2026], ["vox", 2026, 2030], ["education", 2017, 2021]];
+      const ids = JOBS.filter(([, a, b]) => a <= span[1] && b >= span[0]).map(([id]) => id).filter((id) => id !== "education" || span[0] < 2021);
+      if (ids.length) return { kind: ids.length > 1 ? "multi" : "topic", ids, html: ids.map((id) => byId[id].a).join('<hr class="ask-sep">'), next: byId[ids[0]].next, last: ids[ids.length - 1] };
+      return { kind: "topic", ids: ["exp"], html: `<p>His resume covers 2017 (university) to now. Here's the timeline:</p>` + byId.exp.a, next: byId.exp.next, last: "exp" };
+    }
+
+    // "Did he work at Google?": say so plainly, then show where he has worked
+    const atCo = text.match(/ (?:work|worked|working|employed|job|intern|interned) (?:at|for) ([a-z0-9&]+) /);
+    const KNOWN_CO = new Set("vox delimp unicorn simply a an the any which what big large small product products company companies startup startups mnc mncs international clients client government agencies agency free long fintech us them him how".split(" "));
+    if (atCo && !KNOWN_CO.has(atCo[1])) {
+      return { kind: "topic", ids: ["exp"], html: `<p>${cap(atCo[1])} isn't on his resume. Here's where he has worked:</p>` + byId.exp.a, next: byId.exp.next, last: "exp" };
+    }
+
+    const best = ranked[0], bestScore = best ? best.s : 0;
+    const hits = techHits(text, toks);
+    const known = hits.filter((h) => h.known), unknown = hits.filter((h) => !h.known);
+    const techish = / (use|used|uses|using|know|knows|knowing|worked|work with|experience with|experience in|exp in|familiar|proficient|skilled|tried|does he|has he|can he|is he good|any experience|what about|how about|hands on|comfortable) /.test(text);
+    const unkNote = unknown.length ? `<p>${list(unknown.map((h) => `<b>${h.e[0]}</b>`))} ${unknown.length > 1 ? "aren't" : "isn't"} listed on his resume, though.</p>` : "";
+
+    if (hits.length && (techish || bestScore < 2 || hits.length > 1 || !known.length)) {
+      if (!known.length) {
+        return { kind: "unknown", ids: unknown.map((h) => h.e[0]),
+          html: `<p>${list(unknown.map((h) => `<b>${h.e[0]}</b>`))} ${unknown.length > 1 ? "aren't" : "isn't"} listed on Subham's resume. His core is Python, Node.js/TypeScript and PHP on the backend, React and React Native on top, on AWS and Supabase.</p><p>If it matters for your role, ask him directly: <a href="mailto:${MAIL}">${MAIL}</a>.</p>`,
+          next: ["stack", "backend", "contact"], last: "stack" };
+      }
+      const tops = [...new Set(known.map((h) => TOPIC_OF[h.e[0]]))];
+      if (tops.length === 1 && tops[0]) return { ...topicRes(byId[tops[0]], unkNote), kind: "tech", ids: known.map((h) => h.e[0]).concat(tops[0]) };
+      const names = known.map((h) => h.e[0]);
+      const html = known.length === 1
+        ? `<p>${known[0].e[2].startsWith("Not listed") ? "" : "Yes, he has worked with "}<b>${known[0].e[0]}</b>${known[0].e[2].startsWith("Not listed") ? ":" : "."}</p><p>${known[0].e[2]}</p>`
+        : `<p>${unknown.length ? "Here's what's on his resume:" : "Yes to all of those:"}</p><ul>${known.slice(0, 6).map((h) => `<li><b>${h.e[0]}:</b> ${h.e[2]}</li>`).join("")}</ul>`;
+      return { kind: "tech", ids: names, html: html + unkNote, next: best && bestScore >= 2 ? [best.t.id, "stack", "projects"].filter((v, i, a) => a.indexOf(v) === i) : ["stack", "projects", "backend"], last: best ? best.t.id : "stack" };
+    }
+
+    if (!best || bestScore < 0.55) return FALLBACK();
+    // two clear questions in one ("his stack and where he works"): answer both
+    const second = ranked[1];
+    if (second && !SOFT.has(best.t.id) && !SOFT.has(second.t.id) && bestScore >= 2 && second.s >= 2 && second.s >= bestScore * 0.6) {
+      return { kind: "multi", ids: [best.t.id, second.t.id], html: best.t.a + '<hr class="ask-sep">' + second.t.a, next: best.t.next, last: second.t.id };
+    }
+    return topicRes(best.t, unkNote);
   }
-  function techAnswer(techHits, best, bestScore) {
-    {
-      const items = techHits.slice(0, 4).map(([name, , where]) => `<li><b>${name}:</b> ${where}</li>`).join("");
-      if (techHits.length === 1 && TOPIC_OF[techHits[0][0]]) { const t = byId[TOPIC_OF[techHits[0][0]]]; return { html: t.a, next: t.next }; }
-      if (techHits.length === 1) return { html: `<p>Yes, he has worked with <b>${techHits[0][0]}</b>.</p><p>${techHits[0][2]}</p>`, next: ["stack", "projects", "backend"] };
-      return { html: `<p>Yes to all of those:</p><ul>${items}</ul>`, next: best && bestScore >= 2 ? [best.id, "stack", "projects"] : ["stack", "projects", "backend"] };
-    }
-  }
-  const cap = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  const list = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // tests run this file in Node: hand them the matcher and stop before the page code
+  if (typeof window === "undefined") { module.exports = { answer, T, TECH, UNKNOWN }; return; }
 
   /* ---------------- UI ---------------- */
   const root = document.getElementById("ask");
@@ -330,13 +506,20 @@
   const form = root.querySelector(".ask-form");
   const input = root.querySelector(".ask-input");
   const closeBtn = root.querySelector(".ask-close");
-  let started = false, busy = false;
+  let started = false, busy = false, ctx = {};
 
   function bubble(html, who) {
     const el = document.createElement("div");
     el.className = "ask-msg " + who;
     el.innerHTML = html;
-    log.appendChild(el);
+    if (who.startsWith("bot")) { // bot replies sit beside his avatar
+      const row = document.createElement("div");
+      row.className = "ask-row";
+      row.innerHTML = '<img class="ask-mini" src="assets/avatar.webp" alt="" width="28" height="28">';
+      row.appendChild(el);
+      log.appendChild(row);
+      el.remove = () => row.remove();
+    } else log.appendChild(el);
     requestAnimationFrame(() => el.classList.add("in"));
     log.scrollTo({ top: log.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     return el;
@@ -359,7 +542,8 @@
     busy = true;
     log.querySelectorAll(".ask-chips").forEach((c) => c.remove()); // old suggestions go once used
     bubble(esc(q.trim()), "me");
-    const res = topic ? { html: topic.a, next: topic.next } : answer(q);
+    const res = topic ? { html: topic.a, next: topic.next, last: topic.id } : answer(q, ctx);
+    ctx = { last: res.last || ctx.last };
     const typing = bubble('<span class="ask-dots"><i></i><i></i><i></i></span>', "bot typing");
     const wait = reduce ? 150 : Math.min(900, 380 + res.html.length * 0.6);
     setTimeout(() => {
@@ -372,6 +556,10 @@
   function start() {
     if (started) return;
     started = true;
+    const hi = document.createElement("div");
+    hi.className = "ask-hello";
+    hi.innerHTML = '<img src="assets/avatar-wave.webp" alt="" width="150" height="149">';
+    log.appendChild(hi);
     bubble("<p>Hi, I'm Subham's resume assistant. Ask about his experience, projects or the tech he's used. Every answer comes from his resume.</p>", "bot");
     chips(["intro", "exp", "stack", "payments", "contact"]);
   }

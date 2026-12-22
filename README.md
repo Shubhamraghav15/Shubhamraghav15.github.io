@@ -4,7 +4,7 @@ Two static sites, no build step.
 
 ## `/` — the main site
 - `index.html`, `styles.css`, `site.js`, `motion.js`: signal-orange portfolio with a cut-out photo hero.
-- `chat.js`: "Ask about me" resume assistant. Runs in the browser, answers only from the resume (topics + per-technology lookup); edit the `T` and `TECH` lists to change answers.
+- `chat.js`: "Ask about me" resume assistant. Runs in the browser, answers only from the resume (topics + per-technology lookup); edit the `T`, `TECH` and `UNKNOWN` lists to change answers, then run `node tests/chat.test.js` (300+ questions).
 - `vendor/`: GSAP 3.13 and ScrollTrigger, served locally (scroll animations, custom cursor, ticker).
 - `assets/`: portrait, scene photo, favicon, resume PDF.
 
